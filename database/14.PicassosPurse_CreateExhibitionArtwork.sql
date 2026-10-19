@@ -1,0 +1,9 @@
+CREATE TABLE EXHIBITIONARTWORK (
+    Exhibition_Artwork_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Exhibition_ID INT NOT NULL,
+    Artwork_ID INT NOT NULL,
+    Display_Section VARCHAR(100),
+    UNIQUE (Exhibition_ID, Artwork_ID), 
+    FOREIGN KEY (Exhibition_ID) REFERENCES EXHIBITION(Exhibition_ID),
+    FOREIGN KEY (Artwork_ID) REFERENCES ARTWORK(Artwork_ID)
+) AUTO_INCREMENT = 1400;
