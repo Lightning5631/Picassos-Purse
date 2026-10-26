@@ -1,0 +1,10 @@
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('mauris laoreet ut rhoncus', 107, '2017-01-16', '2017-02-03');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('penatibus et', 109, '2024-08-11', '2024-08-19');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('justo aliquam', 105, '2024-07-28', '2024-08-19');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('mauris non', 109, '2022-07-24', '2022-08-04');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('est donec', 103, '2021-10-28', '2021-11-27');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('duis consequat dui nec', 104, '2013-09-14', '2013-09-29');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('ut erat curabitur gravida', 102, '2014-07-31', '2014-08-16');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('natoque penatibus', 108, '2018-01-22', '2018-02-10');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('in ante vestibulum ante', 103, '2017-04-09', '2017-05-06');
+insert into EXHIBITION (Exhibition_Name, Location_ID, Start_Date, End_Date) values ('id turpis integer', 103, '2017-12-24', '2018-01-13');
