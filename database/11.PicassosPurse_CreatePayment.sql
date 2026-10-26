@@ -1,9 +1,0 @@
-CREATE TABLE PAYMENT (
-    Payment_ID INT AUTO_INCREMENT PRIMARY KEY,
-    Invoice_ID INT NOT NULL,
-    Payment_Date DATETIME NOT NULL,
-    Amount_Paid DECIMAL(10,2) NOT NULL,
-    Payment_Method VARCHAR(50) NOT NULL,
-    INDEX payment_date_idx (Payment_Date), 
-    FOREIGN KEY (Invoice_ID) REFERENCES INVOICEHEADER(Invoice_ID)
-) AUTO_INCREMENT = 1100;

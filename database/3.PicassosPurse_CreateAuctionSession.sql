@@ -1,7 +1,0 @@
-CREATE TABLE AUCTIONSESSION (
-    Session_ID INT AUTO_INCREMENT PRIMARY KEY,
-    Session_Name VARCHAR(255) NOT NULL,
-    Start_Time DATETIME NOT NULL,
-    End_Time DATETIME NOT NULL,
-    INDEX start_time_idx (Start_Time) 
-) AUTO_INCREMENT = 300;
