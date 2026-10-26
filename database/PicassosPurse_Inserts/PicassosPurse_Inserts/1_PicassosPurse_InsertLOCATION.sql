@@ -1,0 +1,10 @@
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Chatterpoint', '6562 Holy Cross Avenue', 'Lafayette', 'LA', '70593');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Jaxbean', '5 Basil Plaza', 'Anchorage', 'AK', '99512');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Camido', '9297 Lyons Alley', 'Cleveland', 'OH', '44111');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Dablist', '588 Spaight Drive', 'Beaverton', 'OR', '97075');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Ntags', '5 American Ash Circle', 'Knoxville', 'TN', '37939');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Zoomlounge', '47717 Shelley Crossing', 'Washington', 'DC', '20210');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Kayveo', '47401 Arkansas Terrace', 'Dayton', 'OH', '45408');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Oyoyo', '91064 Graedel Avenue', 'Honolulu', 'HI', '96825');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Trunyx', '74195 Hayes Place', 'Baton Rouge', 'LA', '70826');
+insert into LOCATION (Location_Name, Address_Line, City, State, Zipcode) values ('Mydeo', '83370 Blaine Circle', 'Portsmouth', 'NH', '00214');
