@@ -1,0 +1,69 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/admin-nav') %>
+
+<section class="wrap page-head">
+  <h1>Gallery admin</h1>
+  <p class="lede">
+    <%= finance.Open_Invoices %> invoices have a balance, totaling <%= fmt.money(finance.Outstanding) %> outstanding.
+    <a href="/admin/invoices">Review invoices</a>.
+  </p>
+</section>
+
+<section class="wrap admin-block">
+  <h2>Sessions with open lots</h2>
+  <p class="muted">Sessions close on their own when bidding ends: each lot is marked Sold or Unsold against its reserve, each winner gets an invoice and a notification. You can also end an open session early here. To add sessions or lots, go to <a href="/admin/catalog">Sessions and lots</a>.</p>
+  <% if (toManage.length) { %>
+    <div class="table-scroll"><table class="table">
+      <thead><tr><th scope="col">Session</th><th scope="col">Runs</th><th scope="col" class="num">Lots</th><th scope="col" class="num">Bids</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+        <% toManage.forEach((s) => {
+             const ended = s.End_Time <= now, started = s.Start_Time <= now; %>
+          <tr>
+            <td><strong><%= s.Session_Name %></strong><br><span class="muted">Session <%= s.Session_ID %></span></td>
+            <td><%= fmt.dateTime(s.Start_Time) %> to <%= fmt.dateTime(s.End_Time) %></td>
+            <td class="num"><%= s.Lot_Count %></td>
+            <td class="num"><%= s.Bid_Count %></td>
+            <td>
+              <% if (ended) { %>
+                <form method="post" action="/admin/sessions/<%= s.Session_ID %>/close">
+                  <button class="button button-small">Close and settle</button>
+                </form>
+              <% } else if (started) { %>
+                <form method="post" action="/admin/sessions/<%= s.Session_ID %>/close" class="end-now">
+                  <input type="hidden" name="endNow" value="yes">
+                  <label><input type="checkbox" required> End bidding now</label>
+                  <button class="button button-small button-danger">End and settle</button>
+                </form>
+              <% } else { %>
+                <span class="muted">Opens in <%= fmt.timeLeft(s.Start_Time) %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  <% } else { %>
+    <p class="muted">Every session is settled.</p>
+  <% } %>
+</section>
+
+<section class="wrap admin-block">
+  <h2>Latest invoices</h2>
+  <div class="table-scroll"><table class="table">
+    <thead><tr><th scope="col">Invoice</th><th scope="col">Buyer</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col" class="num">Total</th><th scope="col" class="num">Balance</th></tr></thead>
+    <tbody>
+      <% finance.recent.forEach((inv) => { %>
+        <tr>
+          <td><a href="/admin/invoices/<%= inv.Invoice_ID %>">#<%= inv.Invoice_ID %></a></td>
+          <td><%= inv.Buyer_Name %></td>
+          <td><%= fmt.date(inv.Due_Date) %></td>
+          <td><%= inv.Payment_Status %></td>
+          <td class="num"><%= fmt.money(inv.Invoice_Total) %></td>
+          <td class="num"><%= fmt.money(inv.Balance_Due) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</section>
+
+<%- include('partials/foot') %>

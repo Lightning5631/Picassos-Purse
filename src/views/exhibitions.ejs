@@ -1,0 +1,37 @@
+<%- include('partials/head', { title }) %>
+
+<section class="wrap page-head">
+  <h1>Exhibitions</h1>
+  <p class="lede">See the work in person at our galleries before it goes to auction.</p>
+</section>
+
+<% const groups = [['On view now', current], ['Opening soon', upcoming], ['Past exhibitions', past]]; %>
+<% groups.forEach(([heading, list]) => { if (!list.length) return; %>
+  <section class="wrap exhibition-group">
+    <h2><%= heading %></h2>
+    <% list.forEach((e) => { %>
+      <article class="exhibition">
+        <div class="exhibition-info">
+          <h3><%= e.Exhibition_Name %></h3>
+          <p><%= e.Location_Name %>, <%= e.City %>, <%= e.State %></p>
+          <p class="muted"><%= fmt.date(e.Start_Date) %><% if (e.End_Date) { %> to <%= fmt.date(e.End_Date) %><% } %></p>
+        </div>
+        <% if (e.Artworks.length) { %>
+          <ul class="strip" aria-label="Artworks in <%= e.Exhibition_Name %>">
+            <% e.Artworks.forEach((a) => { %>
+              <li class="strip-item">
+                <div class="frame frame-small"><%- artwork(a.Artwork_ID, a.Title) %></div>
+                <span class="strip-title"><%= a.Title %></span>
+                <span class="strip-meta"><%= a.Artist_Name %><% if (a.Display_Section) { %>, <%= a.Display_Section %><% } %></span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="muted">The hanging list hasn’t been published yet.</p>
+        <% } %>
+      </article>
+    <% }) %>
+  </section>
+<% }) %>
+
+<%- include('partials/foot') %>

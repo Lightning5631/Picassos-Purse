@@ -1,0 +1,142 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/admin-nav') %>
+
+<section class="wrap page-head">
+  <p class="crumb"><a href="/admin/invoices">Invoices</a> / #<%= invoice.Invoice_ID %></p>
+  <h1>Invoice #<%= invoice.Invoice_ID %></h1>
+  <p class="lede">
+    <%= invoice.First_Name %> <%= invoice.Last_Name %> (<%= invoice.Email %>), <%= invoice.Session_Name %>.
+    Issued <%= fmt.date(invoice.Invoice_Date) %>, due <%= fmt.date(invoice.Due_Date) %>.
+  </p>
+</section>
+
+<div class="wrap invoice-grid">
+  <section>
+    <h2>Items</h2>
+    <div class="table-scroll"><table class="table">
+      <thead><tr><th scope="col">Artwork</th><th scope="col" class="num">Sale price</th></tr></thead>
+      <tbody>
+        <% invoice.lines.forEach((l) => { %>
+          <tr><td><em><%= l.Title %></em>, <%= l.Artist_Name %></td><td class="num"><%= fmt.money(l.Sale_Price) %></td></tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">Total</th><td class="num"><strong><%= fmt.money(invoice.Total) %></strong></td></tr>
+        <tr><th scope="row">Paid</th><td class="num"><%= fmt.money(invoice.Paid) %></td></tr>
+        <tr><th scope="row">Balance due</th><td class="num"><strong><%= fmt.money(invoice.Balance) %></strong></td></tr>
+      </tfoot>
+    </table></div>
+
+    <h2>Payments</h2>
+    <% if (invoice.payments.length) { %>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Method</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody>
+          <% invoice.payments.forEach((p) => { %>
+            <tr><td><%= fmt.date(p.Payment_Date) %></td><td><%= p.Payment_Method %></td><td class="num"><%= fmt.money(p.Amount_Paid) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table></div>
+    <% } else { %>
+      <p class="muted">No payments yet.</p>
+    <% } %>
+
+    <h2>Shipping</h2>
+    <% if (invoice.shipments.length) { %>
+      <% invoice.shipments.forEach((s) => { const next = nextStatuses[s.Shipping_Status] || []; %>
+        <div class="panel shipment">
+          <p><strong><%= s.Shipping_Status %></strong> with <%= s.Carrier %><% if (s.Tracking_Number) { %>, tracking <%= s.Tracking_Number %><% } %></p>
+          <p class="muted"><%= s.Location_Name %>: <%= s.Address_Line %>, <%= s.City %>, <%= s.State %> <%= s.Zipcode %></p>
+          <% if (next.length) { %>
+            <form method="post" action="/admin/invoices/<%= invoice.Invoice_ID %>/shipments/<%= s.Shipping_ID %>" class="inline-form">
+              <% if (!s.Tracking_Number) { %>
+                <label for="trk-<%= s.Shipping_ID %>">Tracking number</label>
+                <input id="trk-<%= s.Shipping_ID %>" name="trackingNumber" maxlength="100" value="<%= form.trackingNumber || '' %>">
+              <% } %>
+              <% next.forEach((st) => { %>
+                <button class="button button-small <%= st === 'Returned' ? 'button-quiet' : '' %>" name="status" value="<%= st %>">Mark <%= st.toLowerCase() %></button>
+              <% }) %>
+            </form>
+          <% } %>
+        </div>
+      <% }) %>
+    <% } else if (!invoice.canShip) { %>
+      <p class="muted">Shipping opens once the invoice is paid in full.</p>
+    <% } else { %>
+      <p class="muted">Not shipped yet. Use “Ship this order” to create the shipment.</p>
+    <% } %>
+  </section>
+
+  <aside>
+    <% if (invoice.Balance > 0) { %>
+      <form method="post" action="/admin/invoices/<%= invoice.Invoice_ID %>/payments" class="panel stack-form">
+        <h2>Record a payment</h2>
+        <p class="muted">Status: <span class="state state-<%= invoice.Payment_Status.toLowerCase() %>"><%= invoice.Payment_Status %></span>. Up to <%= fmt.money(invoice.Balance) %>.</p>
+        <label for="amount">Amount ($)</label>
+        <input id="amount" name="amount" type="number" min="0.01" max="<%= invoice.Balance %>" step="0.01" value="<%= form.amount || invoice.Balance %>" required>
+        <label for="method">Method</label>
+        <select id="method" name="method" required>
+          <% methods.forEach((m) => { %><option <%= form.method === m ? 'selected' : '' %>><%= m %></option><% }) %>
+        </select>
+        <label for="paymentDate">Date received</label>
+        <input id="paymentDate" name="paymentDate" type="date" max="<%= today %>" value="<%= form.paymentDate || today %>" required>
+        <button class="button" type="submit">Record payment</button>
+      </form>
+    <% } else { %>
+      <div class="panel"><h2>Paid in full</h2><p class="muted">Nothing left to collect on this invoice.</p></div>
+    <% } %>
+
+    <% if (invoice.canShip) { const chosen = form.locationId || invoice.Buyer_Location_ID; %>
+      <form method="post" action="/admin/invoices/<%= invoice.Invoice_ID %>/shipments" class="panel stack-form">
+        <h2>Ship this order</h2>
+        <label for="carrier">Carrier</label>
+        <select id="carrier" name="carrier" required>
+          <% carriers.forEach((c) => { %><option <%= form.carrier === c ? 'selected' : '' %>><%= c %></option><% }) %>
+        </select>
+        <label for="trackingNumber">Tracking number</label>
+        <input id="trackingNumber" name="trackingNumber" maxlength="100" value="<%= form.trackingNumber || '' %>">
+        <p class="hint">With a tracking number it’s marked shipped right away. Without one it waits as pending.</p>
+        <label for="locationId">Deliver to</label>
+        <select id="locationId" name="locationId" required>
+          <% locations.forEach((l) => { %>
+            <option value="<%= l.Location_ID %>" <%= String(chosen) === String(l.Location_ID) ? 'selected' : '' %>>
+              <%= l.Location_Name %>, <%= l.City %> <%= l.State %><%= l.Location_ID === invoice.Buyer_Location_ID ? ' (buyer’s address)' : '' %>
+            </option>
+          <% }) %>
+          <option value="new" <%= chosen === 'new' || (!chosen && !locations.length) ? 'selected' : '' %>>A new address</option>
+        </select>
+        <fieldset class="new-address" id="new-address">
+          <legend>New address</legend>
+          <label for="newName">Name for this address</label>
+          <input id="newName" name="newName" maxlength="100" value="<%= form.newName || '' %>" placeholder="<%= invoice.First_Name %> <%= invoice.Last_Name %>">
+          <label for="newAddress">Street address</label>
+          <input id="newAddress" name="newAddress" maxlength="255" value="<%= form.newAddress || '' %>">
+          <div class="three-up">
+            <div><label for="newCity">City</label><input id="newCity" name="newCity" maxlength="100" value="<%= form.newCity || '' %>"></div>
+            <div><label for="newState">State</label><input id="newState" name="newState" maxlength="2" value="<%= form.newState || '' %>" placeholder="NY"></div>
+            <div><label for="newZipcode">ZIP</label><input id="newZipcode" name="newZipcode" maxlength="20" value="<%= form.newZipcode || '' %>"></div>
+          </div>
+        </fieldset>
+        <button class="button" type="submit">Create shipment</button>
+      </form>
+      <script>
+        // Show the new-address fields only when "A new address" is chosen
+        (function () {
+          var select = document.getElementById('locationId');
+          var fields = document.getElementById('new-address');
+          function sync() {
+            var isNew = select.value === 'new';
+            fields.hidden = !isNew;
+            fields.querySelectorAll('#newAddress, #newCity, #newState, #newZipcode').forEach(function (input) {
+              input.required = isNew;
+            });
+          }
+          select.addEventListener('change', sync);
+          sync();
+        })();
+      </script>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,126 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/admin-nav') %>
+
+<section class="wrap page-head">
+  <h1>Sessions and lots</h1>
+  <p class="lede">Create an auction session, add new artworks to the catalog, then list artworks as lots.</p>
+</section>
+
+<div class="wrap admin-forms">
+  <form method="post" action="/admin/sessions" class="panel stack-form">
+    <h2>New session</h2>
+    <label for="name">Session name</label>
+    <input id="name" name="name" maxlength="255" value="<%= form.name || '' %>" required>
+    <label for="start">Bidding opens</label>
+    <input id="start" name="start" type="datetime-local" value="<%= form.start %>" required>
+    <label for="end">Bidding closes</label>
+    <input id="end" name="end" type="datetime-local" value="<%= form.end %>" required>
+    <p class="hint">Sessions close automatically at this time.</p>
+    <button class="button" type="submit">Create session</button>
+  </form>
+
+  <form method="post" action="/admin/artworks" class="panel stack-form">
+    <h2>New artwork</h2>
+    <label for="artistId">Artist</label>
+    <select id="artistId" name="artistId" required>
+      <option value="">Choose an artist</option>
+      <% artists.forEach((a) => { %>
+        <option value="<%= a.Artist_ID %>" <%= String(form.artistId) === String(a.Artist_ID) ? 'selected' : '' %>><%= a.Name %></option>
+      <% }) %>
+    </select>
+    <label for="title">Title</label>
+    <input id="title" name="title" maxlength="255" value="<%= form.title || '' %>" required>
+    <div class="two-up">
+      <div>
+        <label for="year">Year made</label>
+        <input id="year" name="year" type="number" min="1000" max="<%= new Date().getFullYear() %>" value="<%= form.year || '' %>">
+      </div>
+      <div>
+        <label for="medium">Medium</label>
+        <input id="medium" name="medium" maxlength="100" value="<%= form.medium || '' %>" placeholder="Oil Painting">
+      </div>
+    </div>
+    <label for="genre">Genre</label>
+    <input id="genre" name="genre" maxlength="100" value="<%= form.genre || '' %>" placeholder="Abstract">
+    <button class="button" type="submit">Add artwork</button>
+  </form>
+
+  <form method="post" action="/admin/lots" class="panel stack-form">
+    <h2>List a lot</h2>
+    <label for="sessionId">Session</label>
+    <select id="sessionId" name="sessionId" required>
+      <option value="">Choose a session</option>
+      <% sessions.forEach((s) => { %>
+        <option value="<%= s.Session_ID %>" <%= String(form.sessionId) === String(s.Session_ID) ? 'selected' : '' %>>
+          <%= s.Session_Name %> (<%= fmt.date(s.Start_Time) %>)
+        </option>
+      <% }) %>
+    </select>
+    <label for="artworkId">Artwork</label>
+    <select id="artworkId" name="artworkId" required>
+      <option value="">Choose an artwork</option>
+      <% artworks.forEach((a) => { %>
+        <option value="<%= a.Artwork_ID %>" <%= String(form.artworkId) === String(a.Artwork_ID) ? 'selected' : '' %>>
+          <%= a.Artist_Name %>: <%= a.Title %><% if (a.Year_Created) { %> (<%= a.Year_Created %>)<% } %>
+        </option>
+      <% }) %>
+    </select>
+    <p class="hint">Only artworks that aren’t sold or already listed appear here.</p>
+    <label for="sellerId">Seller</label>
+    <select id="sellerId" name="sellerId" required>
+      <option value="">Choose a seller</option>
+      <% sellers.forEach((u) => { %>
+        <option value="<%= u.User_ID %>" <%= String(form.sellerId) === String(u.User_ID) ? 'selected' : '' %>><%= u.Last_Name %>, <%= u.First_Name %> (<%= u.Email %>)</option>
+      <% }) %>
+    </select>
+    <div class="two-up">
+      <div>
+        <label for="startingBid">Opening bid ($)</label>
+        <input id="startingBid" name="startingBid" type="number" min="1" step="0.01" value="<%= form.startingBid || '' %>" required>
+      </div>
+      <div>
+        <label for="reservePrice">Reserve ($)</label>
+        <input id="reservePrice" name="reservePrice" type="number" min="1" step="0.01" value="<%= form.reservePrice || '' %>">
+      </div>
+    </div>
+    <p class="hint">Leave the reserve blank to sell to the highest bid.</p>
+    <button class="button" type="submit">List lot</button>
+  </form>
+</div>
+
+<section class="wrap admin-block">
+  <h2>Open and upcoming sessions</h2>
+  <% if (!sessions.length) { %>
+    <p class="muted">There are no open or upcoming sessions. Create one above.</p>
+  <% } %>
+  <% sessions.forEach((s) => { const live = s.Start_Time <= now; %>
+    <div class="session-block">
+      <h3><%= s.Session_Name %> <span class="muted">Session <%= s.Session_ID %>, <%= live ? 'open now' : 'upcoming' %></span></h3>
+      <p class="muted"><%= fmt.dateTime(s.Start_Time) %> to <%= fmt.dateTime(s.End_Time) %></p>
+      <% if (s.lots.length) { %>
+        <div class="table-scroll"><table class="table">
+          <thead><tr><th scope="col">Lot</th><th scope="col">Artwork</th><th scope="col" class="num">Opening bid</th><th scope="col" class="num">Bids</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <% s.lots.forEach((lot) => { %>
+              <tr>
+                <td><a href="/lots/<%= lot.Listing_ID %>"><%= lot.Listing_ID %></a></td>
+                <td><em><%= lot.Title %></em>, <%= lot.Artist_Name %></td>
+                <td class="num"><%= fmt.money(lot.Starting_Bid) %></td>
+                <td class="num"><%= lot.Bid_Count %></td>
+                <td>
+                  <% if (Number(lot.Bid_Count) === 0) { %>
+                    <form method="post" action="/admin/lots/<%= lot.Listing_ID %>/withdraw"><button class="link-button">Withdraw</button></form>
+                  <% } else { %><span class="muted">Has bids</span><% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table></div>
+      <% } else { %>
+        <p class="muted">No lots yet.</p>
+      <% } %>
+    </div>
+  <% }) %>
+</section>
+
+<%- include('partials/foot') %>

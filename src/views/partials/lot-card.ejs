@@ -1,0 +1,21 @@
+<%# A framed artwork with a museum-style wall label. Expects: lot, now %>
+<a class="lot" href="/lots/<%= lot.Listing_ID %>">
+  <div class="frame"><%- artwork(lot.Artwork_ID, lot.Title) %></div>
+  <div class="label">
+    <p class="label-lot">Lot <%= lot.Listing_ID %></p>
+    <h3 class="label-title"><%= lot.Title %><% if (lot.Year_Created) { %>, <%= lot.Year_Created %><% } %></h3>
+    <p class="label-artist"><%= lot.Artist_Name %></p>
+    <% if (lot.Medium) { %><p class="label-medium"><%= lot.Medium %></p><% } %>
+    <div class="label-price">
+      <% if (lot.Status === 'Sold') { %>
+        <span><span class="price-name">Sold for</span> <strong><%= fmt.money(lot.High_Bid) %></strong></span>
+      <% } else if (lot.High_Bid) { %>
+        <span><span class="price-name">Current bid</span> <strong><%= fmt.money(lot.High_Bid) %></strong></span>
+        <span class="price-meta"><%= lot.Bid_Count %> bid<%= Number(lot.Bid_Count) === 1 ? '' : 's' %></span>
+      <% } else { %>
+        <span><span class="price-name">Opening bid</span> <strong><%= fmt.money(lot.Starting_Bid) %></strong></span>
+        <span class="price-meta">No bids yet</span>
+      <% } %>
+    </div>
+  </div>
+</a>
