@@ -1,43 +1,29 @@
--- 2. PicassosPurse_UserGroupPermissions
 USE `defaultdb`;
 
-GRANT ALL PRIVILEGES ON `defaultdb`.* TO 'pp_admin';
+-- Admins: Total structural and data control
+GRANT ALL ON `defaultdb`.* TO 'pp_admin';
+GRANT ALTER, DROP ON `defaultdb`.* TO 'pp_admin';
 
--- Auction staff: run sessions/listings and inspect bid records.
-GRANT SELECT ON `defaultdb`.`LOCATION` TO 'pp_auction_staff';
-GRANT SELECT ON `defaultdb`.`ARTIST` TO 'pp_auction_staff';
-GRANT SELECT ON `defaultdb`.`ARTWORK` TO 'pp_auction_staff';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`AUCTIONSESSION` TO 'pp_auction_staff';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`AUCTIONLISTING` TO 'pp_auction_staff';
-GRANT SELECT ON `defaultdb`.`BID` TO 'pp_auction_staff';
+-- PowerUsers: Full CRUD access to all tables, but no structural alterations
+GRANT SELECT, INSERT, UPDATE, DELETE ON `defaultdb`.* TO 'pp_poweruser';
 
--- Curator: manage artist details, artwork, and exhibition assignments.
-GRANT SELECT ON `defaultdb`.`LOCATION` TO 'pp_curator';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`ARTIST` TO 'pp_curator';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`ARTWORK` TO 'pp_curator';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`EXHIBITION` TO 'pp_curator';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`EXHIBITIONARTWORK` TO 'pp_curator';
+-- Managers: Full access to operational tables and specialized views
+GRANT SELECT, INSERT, UPDATE, DELETE ON `defaultdb`.`AUCTIONLISTING` TO 'pp_manager';
+GRANT SELECT, INSERT, UPDATE, DELETE ON `defaultdb`.`INVOICEHEADER` TO 'pp_manager';
+GRANT SELECT ON `defaultdb`.`VW_FinanceInvoiceOverview` TO 'pp_manager';
 
--- Finance staff: handle invoices and payments.
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`INVOICEHEADER` TO 'pp_finance';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`INVOICEDETAIL` TO 'pp_finance';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`PAYMENT` TO 'pp_finance';
+-- Staff: Access to artwork data and staff-specific views
+GRANT SELECT ON `defaultdb`.`ARTWORK` TO 'pp_staff';
+GRANT SELECT ON `defaultdb`.`VW_CuratorExhibitionArtworks` TO 'pp_staff';
+GRANT SELECT ON `defaultdb`.`VW_StaffAuctionBidSummary` TO 'pp_staff';
+GRANT SELECT ON `defaultdb`.`vw_ShippingOrderDetails` TO 'pp_staff';
 
--- Shipping staff: update deliveries.
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`SHIPPING` TO 'pp_shipping';
+-- Customers: Strictly limited to public catalog views
+GRANT SELECT ON `defaultdb`.`vw_PublicArtworkCatalog` TO 'pp_customer';
+GRANT SELECT ON `defaultdb`.`vw_PublicAuctionCatalog` TO 'pp_customer';
+GRANT SELECT ON `defaultdb`.`VW_PublicExhibitionSchedule` TO 'pp_customer';
 
--- Application service backend.
-GRANT SELECT ON `defaultdb`.`LOCATION` TO 'pp_application';
-GRANT SELECT ON `defaultdb`.`AUCTIONSESSION` TO 'pp_application';
-GRANT SELECT ON `defaultdb`.`ARTWORK` TO 'pp_application';
-GRANT SELECT, INSERT ON `defaultdb`.`USER` TO 'pp_application';
-GRANT UPDATE (`Email`, `Password_Hash`, `First_Name`, `Last_Name`, `Phone`, `Location_ID`) ON `defaultdb`.`USER` TO 'pp_application';
-GRANT SELECT, INSERT, UPDATE ON `defaultdb`.`AUCTIONLISTING` TO 'pp_application';
-GRANT SELECT, INSERT ON `defaultdb`.`BID` TO 'pp_application';
-GRANT SELECT, INSERT, DELETE ON `defaultdb`.`WATCHLIST` TO 'pp_application';
-GRANT SELECT, INSERT ON `defaultdb`.`NOTIFICATION` TO 'pp_application';
-GRANT UPDATE (`Is_Read`) ON `defaultdb`.`NOTIFICATION` TO 'pp_application';
-GRANT SELECT ON `defaultdb`.`INVOICEHEADER` TO 'pp_application';
-GRANT SELECT ON `defaultdb`.`INVOICEDETAIL` TO 'pp_application';
-GRANT SELECT ON `defaultdb`.`PAYMENT` TO 'pp_application';
-GRANT SELECT ON `defaultdb`.`SHIPPING` TO 'pp_application';
+-- Required Demonstration: GRANT then REVOKE
+-- Give customers access to the financial overview, then immediately revoke it
+GRANT SELECT ON `defaultdb`.`VW_FinanceInvoiceOverview` TO 'pp_customer';
+REVOKE SELECT ON `defaultdb`.`VW_FinanceInvoiceOverview` FROM 'pp_customer';
