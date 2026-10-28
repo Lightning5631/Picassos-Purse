@@ -1,5 +1,7 @@
+<%# Home page. Rendered by auctionController.home with: sessions (open now, each with its lots), upcomingSessions, sold (recent results), now. -%>
 <%- include('partials/head', { title }) %>
 
+<%# HERO: the first open session, with its most-bid-on lot as the featured picture -%>
 <% if (sessions.length) { const live = sessions[0];
      const featured = [...live.lots].sort((a, b) => b.Bid_Count - a.Bid_Count)[0]; %>
   <section class="hero wrap">
@@ -20,6 +22,7 @@
       </p>
     </a>
   </section>
+<%# No session open: say when the next one starts -%>
 <% } else { %>
   <section class="hero hero-quiet wrap">
     <div class="hero-text">
@@ -35,6 +38,7 @@
   </section>
 <% } %>
 
+<%# One "wall" of framed lots per open session (the first is titled "On the block" since the hero already names it) -%>
 <% sessions.forEach((s, i) => { %>
   <section class="wall" id="session-<%= s.Session_ID %>">
     <div class="wrap">
@@ -43,12 +47,14 @@
         <p><%= s.lots.length %> lots. Closes <%= fmt.dateTime(s.End_Time) %>. <%= fmt.timeLeft(s.End_Time) %> left.</p>
       </div>
       <div class="lot-grid">
+        <%# Each lot is drawn by the shared lot-card partial -%>
         <% s.lots.forEach((lot) => { %><%- include('partials/lot-card', { lot, now }) %><% }) %>
       </div>
     </div>
   </section>
 <% }) %>
 
+<%# COMING UP: sessions that have not started yet, with a strip of small frames each -%>
 <% if (upcomingSessions.length) { %>
   <section class="wrap upcoming">
     <div class="section-head">
@@ -76,6 +82,7 @@
   </section>
 <% } %>
 
+<%# RECENT RESULTS: latest sold lots and their prices -%>
 <% if (sold.length) { %>
   <section class="wrap results">
     <div class="section-head">

@@ -1,3 +1,15 @@
+/*
+ * public/css/style.css: all the styling for the site (served as /css/style.css).
+ *
+ * How it's organized:
+ *   :root            design tokens: every color, font and type size is defined once here as a variable
+ *   base             page defaults, links, focus outline (keyboard users), headings
+ *   then one section per part of the site: header, messages, buttons/forms, frames (artwork),
+ *   hero, gallery wall, upcoming, tables, lot page, account, exhibitions, form pages, admin tools, footer
+ *   @media blocks at the end    adjust the layout for tablets/phones and for "reduce motion" settings
+ *
+ * To change a color everywhere, change its variable in :root (e.g. --paddle is the blue used for bidding actions).
+ */
 /* Picasso's Purse: a gallery wall with museum wall labels */
 
 :root {

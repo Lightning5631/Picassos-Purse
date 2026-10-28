@@ -1,8 +1,12 @@
-// Everything on the "My account" page: bids, invoices, watchlist, notifications.
+/*
+ * models/accountModel.js: everything on the "My account" page:
+ * bids, invoices, watchlist and notifications for one user.
+ */
 const db = require('../config/db');
-const { findLots } = require('./listingModel');
+const { findLots } = require('./listingModel'); // reuse the general lot query for the watchlist
 
-// One row per lot the user has bid on, with their best bid and the lot's high bid
+// One row per lot the user has bid on, with their best bid (My_High) and the lot's high bid (High_Bid).
+// GROUP BY collapses many bids on the same lot into one row; MAX() picks this user's highest.
 async function getMyBids(userId) {
   const [rows] = await db.query(
     `SELECT l.Listing_ID, l.Status, a.Artwork_ID, a.Title, ar.Name AS Artist_Name, s.End_Time,
@@ -18,18 +22,23 @@ async function getMyBids(userId) {
       ORDER BY s.End_Time DESC`,
     [userId]
   );
+  // Turn the raw numbers into a status word for the page
   return rows.map((r) => {
-    const leading = Number(r.My_High) >= Number(r.High_Bid);
+    const leading = Number(r.My_High) >= Number(r.High_Bid);   // is my best bid the top bid?
     const state = {
-      Active: leading ? 'Leading' : 'Outbid',
-      Sold: leading ? 'Won' : 'Outbid',
-      Unsold: 'Reserve not met',
-      Cancelled: 'Cancelled',
+      Active: leading ? 'Leading' : 'Outbid',  // still running
+      Sold: leading ? 'Won' : 'Outbid',        // finished and sold
+      Unsold: 'Reserve not met',               // finished, nobody reached the reserve
+      Cancelled: 'Cancelled',                  // withdrawn by the gallery
     }[r.Status] || r.Status;
-    return { ...r, State: state };
+    return { ...r, State: state };             // same row plus the new State field
   });
 }
 
+// The user's invoices. Total, Paid and the latest shipment are worked out with subqueries:
+//   Total    = sum of the invoice's line items (INVOICEDETAIL)
+//   Paid     = sum of its payments (PAYMENT); COALESCE turns "no rows" (NULL) into 0
+//   Shipping = status of the newest shipment; Tracking = carrier + tracking number, if any
 async function getMyInvoices(userId) {
   const [rows] = await db.query(
     `SELECT h.Invoice_ID, h.Invoice_Date, h.Due_Date, h.Payment_Status, s.Session_Name,
@@ -47,6 +56,7 @@ async function getMyInvoices(userId) {
   return rows;
 }
 
+// Lots on the user's watchlist, open lots first, then by closing time
 function getWatchlist(userId) {
   return findLots(
     'l.Listing_ID IN (SELECT w.Listing_ID FROM WATCHLIST w WHERE w.User_ID = ?)',
@@ -55,12 +65,14 @@ function getWatchlist(userId) {
   );
 }
 
+// true if this user already watches this lot
 async function isWatching(userId, listingId) {
   const [rows] = await db.query('SELECT 1 FROM WATCHLIST WHERE User_ID = ? AND Listing_ID = ?', [userId, listingId]);
   return rows.length > 0;
 }
 
 // Adds the lot to the watchlist, or removes it if it's already there. Returns true if now watching.
+// (WATCHLIST has UNIQUE(User_ID, Listing_ID), so a lot can't be added twice.)
 async function toggleWatch(userId, listingId, now) {
   if (await isWatching(userId, listingId)) {
     await db.query('DELETE FROM WATCHLIST WHERE User_ID = ? AND Listing_ID = ?', [userId, listingId]);
@@ -70,6 +82,7 @@ async function toggleWatch(userId, listingId, now) {
   return true;
 }
 
+// The user's newest notifications (8 by default). Number(limit) guarantees LIMIT gets a plain number.
 async function getNotifications(userId, limit = 8) {
   const [rows] = await db.query(
     `SELECT Notification_ID, Message, Sent_Time, Is_Read, Notification_Type, Listing_ID
@@ -81,6 +94,7 @@ async function getNotifications(userId, limit = 8) {
   return rows;
 }
 
+// Marks all of a user's unread notifications as read (after the account page shows them once)
 async function markNotificationsRead(userId) {
   await db.query('UPDATE NOTIFICATION SET Is_Read = 1 WHERE User_ID = ? AND Is_Read = 0', [userId]);
 }

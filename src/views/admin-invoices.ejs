@@ -1,3 +1,4 @@
+<%# Admin: invoice list. Rendered by adminInvoiceController.list with: rows, filter, FILTERS. -%>
 <%- include('partials/head', { title }) %>
 <%- include('partials/admin-nav') %>
 
@@ -7,6 +8,7 @@
 </section>
 
 <section class="wrap admin-block">
+  <%# Filter buttons: ?show=unpaid / to-ship / all -%>
   <nav class="filters" aria-label="Filter invoices">
     <% Object.entries(FILTERS).forEach(([key, label]) => { %>
       <a href="/admin/invoices?show=<%= key %>" <%- key === filter ? 'aria-current="page"' : '' %>><%= label %></a>
@@ -20,6 +22,7 @@
         <th scope="col">Payment</th><th scope="col">Shipping</th><th scope="col" class="num">Balance</th>
       </tr></thead>
       <tbody>
+        <%# Balance = Total - Paid (both computed in the SQL) -%>
         <% rows.forEach((inv) => { const balance = Number(inv.Total) - Number(inv.Paid); %>
           <tr>
             <td><a href="/admin/invoices/<%= inv.Invoice_ID %>">#<%= inv.Invoice_ID %></a></td>

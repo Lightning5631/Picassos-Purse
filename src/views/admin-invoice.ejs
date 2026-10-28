@@ -1,3 +1,4 @@
+<%# Admin: one invoice. Rendered by adminInvoiceController with: invoice (with lines, payments, shipments, Balance, canShip), locations, form, today, methods, carriers, nextStatuses. -%>
 <%- include('partials/head', { title }) %>
 <%- include('partials/admin-nav') %>
 
@@ -10,8 +11,10 @@
   </p>
 </section>
 
+<%# Left: what was bought, payments, shipping history. Right (aside): the action forms. -%>
 <div class="wrap invoice-grid">
   <section>
+    <%# Line items (INVOICEDETAIL) with totals -%>
     <h2>Items</h2>
     <div class="table-scroll"><table class="table">
       <thead><tr><th scope="col">Artwork</th><th scope="col" class="num">Sale price</th></tr></thead>
@@ -27,6 +30,7 @@
       </tfoot>
     </table></div>
 
+    <%# Payments received (PAYMENT rows) -%>
     <h2>Payments</h2>
     <% if (invoice.payments.length) { %>
       <div class="table-scroll"><table class="table">
@@ -41,6 +45,7 @@
       <p class="muted">No payments yet.</p>
     <% } %>
 
+    <%# Shipments; each shows buttons only for its allowed next statuses (SHIPPING_NEXT in invoiceModel) -%>
     <h2>Shipping</h2>
     <% if (invoice.shipments.length) { %>
       <% invoice.shipments.forEach((s) => { const next = nextStatuses[s.Shipping_Status] || []; %>
@@ -67,7 +72,9 @@
     <% } %>
   </section>
 
+  <%# Action forms -%>
   <aside>
+    <%# RECORD A PAYMENT -> adminInvoiceController.recordPayment (hidden once paid in full) -%>
     <% if (invoice.Balance > 0) { %>
       <form method="post" action="/admin/invoices/<%= invoice.Invoice_ID %>/payments" class="panel stack-form">
         <h2>Record a payment</h2>
@@ -86,6 +93,7 @@
       <div class="panel"><h2>Paid in full</h2><p class="muted">Nothing left to collect on this invoice.</p></div>
     <% } %>
 
+    <%# SHIP THIS ORDER -> adminInvoiceController.createShipment (only when paid and not already shipped) -%>
     <% if (invoice.canShip) { const chosen = form.locationId || invoice.Buyer_Location_ID; %>
       <form method="post" action="/admin/invoices/<%= invoice.Invoice_ID %>/shipments" class="panel stack-form">
         <h2>Ship this order</h2>
@@ -105,6 +113,7 @@
           <% }) %>
           <option value="new" <%= chosen === 'new' || (!chosen && !locations.length) ? 'selected' : '' %>>A new address</option>
         </select>
+        <%# New address fields: hidden by the script below unless "A new address" is chosen -%>
         <fieldset class="new-address" id="new-address">
           <legend>New address</legend>
           <label for="newName">Name for this address</label>
@@ -119,6 +128,7 @@
         </fieldset>
         <button class="button" type="submit">Create shipment</button>
       </form>
+      <%# Small browser script: show/hide the new-address fields and make them required only when used -%>
       <script>
         // Show the new-address fields only when "A new address" is chosen
         (function () {

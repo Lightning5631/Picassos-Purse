@@ -1,3 +1,4 @@
+<%# Exhibitions page. Rendered by exhibitionController.list with: current, upcoming, past. -%>
 <%- include('partials/head', { title }) %>
 
 <section class="wrap page-head">
@@ -5,11 +6,13 @@
   <p class="lede">See the work in person at our galleries before it goes to auction.</p>
 </section>
 
+<%# Show the three groups in order, skipping any that are empty -%>
 <% const groups = [['On view now', current], ['Opening soon', upcoming], ['Past exhibitions', past]]; %>
 <% groups.forEach(([heading, list]) => { if (!list.length) return; %>
   <section class="wrap exhibition-group">
     <h2><%= heading %></h2>
     <% list.forEach((e) => { %>
+      <%# One exhibition: name, place, dates, then a strip of its artworks -%>
       <article class="exhibition">
         <div class="exhibition-info">
           <h3><%= e.Exhibition_Name %></h3>
