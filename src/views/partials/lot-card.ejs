@@ -1,12 +1,16 @@
 <%# A framed artwork with a museum-style wall label. Expects: lot, now %>
+<%# The whole card is one link to the lot page -%>
 <a class="lot" href="/lots/<%= lot.Listing_ID %>">
+  <%# artwork() draws the placeholder painting; the raw-output tag prints its SVG as HTML (no escaping) -%>
   <div class="frame"><%- artwork(lot.Artwork_ID, lot.Title) %></div>
+  <%# Museum-style wall label: lot number, title, artist, medium, price -%>
   <div class="label">
     <p class="label-lot">Lot <%= lot.Listing_ID %></p>
     <h3 class="label-title"><%= lot.Title %><% if (lot.Year_Created) { %>, <%= lot.Year_Created %><% } %></h3>
     <p class="label-artist"><%= lot.Artist_Name %></p>
     <% if (lot.Medium) { %><p class="label-medium"><%= lot.Medium %></p><% } %>
     <div class="label-price">
+      <%# Price line: sold price, current bid, or opening bid when nobody has bid yet -%>
       <% if (lot.Status === 'Sold') { %>
         <span><span class="price-name">Sold for</span> <strong><%= fmt.money(lot.High_Bid) %></strong></span>
       <% } else if (lot.High_Bid) { %>

@@ -1,3 +1,4 @@
+<%# Top of every page: <head>, fonts, stylesheet, the site header with navigation, and the one-time flash message. Pages include it with include('partials/head', { title }). -%>
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,19 +8,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <%# Our stylesheet, served from public/css/style.css -%>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <%# Hidden "skip to content" link for keyboard and screen-reader users -%>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-row">
       <a class="wordmark" href="/">Picasso’s Purse</a>
+      <%# Main navigation. aria-current underlines the page you are on (currentPath comes from server.js). -%>
       <nav class="nav" aria-label="Main">
         <a href="/" <%- currentPath === '/' ? 'aria-current="page"' : '' %>>Auctions</a>
         <a href="/exhibitions" <%- currentPath === '/exhibitions' ? 'aria-current="page"' : '' %>>Exhibitions</a>
+        <%# Logged in: show Admin (admins only), the account link and Log out. Logged out: Log in / Create account. -%>
         <% if (user) { %>
           <% if (user.role === 'Admin') { %><a href="/admin" <%- currentPath === '/admin' ? 'aria-current="page"' : '' %>>Admin</a><% } %>
           <a href="/account" <%- currentPath === '/account' ? 'aria-current="page"' : '' %>><%= user.firstName %>’s account</a>
+          <%# Log out is a form (POST), not a link, so another site cannot log you out with a link -%>
           <form method="post" action="/logout" class="inline"><button class="link-button">Log out</button></form>
         <% } else { %>
           <a href="/login" <%- currentPath === '/login' ? 'aria-current="page"' : '' %>>Log in</a>
@@ -28,6 +34,7 @@
       </nav>
     </div>
   </header>
+  <%# One-time message saved by the previous request ("Bid placed", errors...). type picks the color. -%>
   <% if (flash) { %>
     <div class="wrap"><p class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></p></div>
   <% } %>

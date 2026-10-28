@@ -1,34 +1,43 @@
+<%# One lot. Rendered by auctionController.showLot with: lot, history (bids, highest first), isOpen, notYetOpen, minBid, leaderId, watching, now. -%>
 <%- include('partials/head', { title }) %>
 
 <article class="wrap lot-page">
+  <%# Left column: the artwork -%>
   <div class="lot-art">
     <div class="frame frame-large"><%- artwork(lot.Artwork_ID, lot.Title) %></div>
   </div>
 
+  <%# Right column: wall label, bidding panel, bid history -%>
   <div class="lot-details">
     <p class="crumb"><a href="/">Auctions</a> / <%= lot.Session_Name %> / Lot <%= lot.Listing_ID %></p>
     <h1 class="lot-title"><%= lot.Title %></h1>
     <p class="lot-artist">
       <%= lot.Artist_Name %><% if (lot.Artist_Birth_Year) { %>, born <%= lot.Artist_Birth_Year %><% } %>
     </p>
+    <%# Year / medium / genre, each shown only if the database has a value -%>
     <dl class="facts">
       <% if (lot.Year_Created) { %><div><dt>Year</dt><dd><%= lot.Year_Created %></dd></div><% } %>
       <% if (lot.Medium) { %><div><dt>Medium</dt><dd><%= lot.Medium %></dd></div><% } %>
       <% if (lot.Genre) { %><div><dt>Genre</dt><dd><%= lot.Genre %></dd></div><% } %>
     </dl>
 
+    <%# BIDDING PANEL: what it shows depends on the lot Status -%>
     <section class="bid-panel" aria-labelledby="bid-heading">
       <h2 id="bid-heading" class="visually-hidden">Bidding</h2>
+      <%# Sold: show the hammer price -%>
       <% if (lot.Status === 'Sold') { %>
         <p class="panel-state">Sold</p>
         <p class="big-price"><%= fmt.money(lot.High_Bid) %></p>
         <p class="muted">Hammer price. Bidding closed <%= fmt.dateTime(lot.End_Time) %>.</p>
+      <%# Unsold: bidding ended below the reserve -%>
       <% } else if (lot.Status === 'Unsold') { %>
         <p class="panel-state">Not sold</p>
         <p class="muted">Bidding closed <%= fmt.dateTime(lot.End_Time) %> without meeting the reserve.</p>
+      <%# Cancelled: withdrawn before the sale -%>
       <% } else if (lot.Status === 'Cancelled') { %>
         <p class="panel-state">Withdrawn</p>
         <p class="muted">The seller withdrew this lot before the sale.</p>
+      <%# Active: current/opening bid, time left, and (if open) the bid form -%>
       <% } else { %>
         <div class="panel-row">
           <div>
@@ -46,6 +55,7 @@
           <%= notYetOpen ? 'Opens' : 'Closes' %> <%= fmt.dateTime(notYetOpen ? lot.Start_Time : lot.End_Time) %>.
         </p>
 
+        <%# Who can bid: logged out -> log in; not a Buyer -> explain; already leading -> say so; otherwise the form -%>
         <% if (isOpen) { %>
           <% if (!user) { %>
             <p><a class="button" href="/login">Log in to bid</a></p>
@@ -54,6 +64,7 @@
           <% } else if (leaderId === user.id) { %>
             <p class="leading">You have the highest bid.</p>
           <% } else { %>
+            <%# Bid form: POST /lots/:id/bids -> auctionController.placeBid. min= stops too-low bids in the browser; the server checks again. -%>
             <form class="bid-form" method="post" action="/lots/<%= lot.Listing_ID %>/bids">
               <label for="amount">Your bid (at least <%= fmt.money(minBid) %>)</label>
               <div class="bid-input">
@@ -66,6 +77,7 @@
         <% } %>
       <% } %>
 
+      <%# Watchlist toggle for logged-in users -%>
       <% if (user) { %>
         <form method="post" action="/lots/<%= lot.Listing_ID %>/watch" class="watch-form">
           <button class="link-button"><%= watching ? 'Remove from watchlist' : 'Add to watchlist' %></button>
@@ -73,6 +85,7 @@
       <% } %>
     </section>
 
+    <%# BID HISTORY: bidders shown as "First L." for privacy; the top row (highest bid) is bold -%>
     <section class="history" aria-labelledby="history-heading">
       <h2 id="history-heading">Bid history</h2>
       <% if (history.length) { %>

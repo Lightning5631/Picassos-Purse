@@ -1,3 +1,4 @@
+<%# Admin: Sessions and lots. Rendered by adminCatalogController with: sessions, artists, sellers, artworks, form (refilled values / defaults), now. -%>
 <%- include('partials/head', { title }) %>
 <%- include('partials/admin-nav') %>
 
@@ -6,7 +7,9 @@
   <p class="lede">Create an auction session, add new artworks to the catalog, then list artworks as lots.</p>
 </section>
 
+<%# The three forms side by side -%>
 <div class="wrap admin-forms">
+  <%# NEW SESSION -> adminCatalogController.createSession -%>
   <form method="post" action="/admin/sessions" class="panel stack-form">
     <h2>New session</h2>
     <label for="name">Session name</label>
@@ -19,6 +22,7 @@
     <button class="button" type="submit">Create session</button>
   </form>
 
+  <%# NEW ARTWORK -> adminCatalogController.createArtwork -%>
   <form method="post" action="/admin/artworks" class="panel stack-form">
     <h2>New artwork</h2>
     <label for="artistId">Artist</label>
@@ -45,6 +49,7 @@
     <button class="button" type="submit">Add artwork</button>
   </form>
 
+  <%# LIST A LOT -> adminCatalogController.createLot. Dropdowns only offer valid choices; the model checks again. -%>
   <form method="post" action="/admin/lots" class="panel stack-form">
     <h2>List a lot</h2>
     <label for="sessionId">Session</label>
@@ -88,6 +93,7 @@
   </form>
 </div>
 
+<%# Open and upcoming sessions with their lots. Lots without bids can be withdrawn. -%>
 <section class="wrap admin-block">
   <h2>Open and upcoming sessions</h2>
   <% if (!sessions.length) { %>

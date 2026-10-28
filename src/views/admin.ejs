@@ -1,3 +1,4 @@
+<%# Admin overview. Rendered by adminController.dashboard with: toManage (sessions with Active lots), finance (from VW_FinanceInvoiceOverview), now. -%>
 <%- include('partials/head', { title }) %>
 <%- include('partials/admin-nav') %>
 
@@ -10,6 +11,7 @@
 </section>
 
 <section class="wrap admin-block">
+  <%# Sessions that still have Active lots, with the right action for each -%>
   <h2>Sessions with open lots</h2>
   <p class="muted">Sessions close on their own when bidding ends: each lot is marked Sold or Unsold against its reserve, each winner gets an invoice and a notification. You can also end an open session early here. To add sessions or lots, go to <a href="/admin/catalog">Sessions and lots</a>.</p>
   <% if (toManage.length) { %>
@@ -24,10 +26,12 @@
             <td class="num"><%= s.Lot_Count %></td>
             <td class="num"><%= s.Bid_Count %></td>
             <td>
+              <%# Ended but not settled yet (auto-close normally handles this within a minute) -%>
               <% if (ended) { %>
                 <form method="post" action="/admin/sessions/<%= s.Session_ID %>/close">
                   <button class="button button-small">Close and settle</button>
                 </form>
+              <%# Open now: "End and settle" needs the checkbox ticked, to prevent accidental clicks -%>
               <% } else if (started) { %>
                 <form method="post" action="/admin/sessions/<%= s.Session_ID %>/close" class="end-now">
                   <input type="hidden" name="endNow" value="yes">
@@ -48,6 +52,7 @@
 </section>
 
 <section class="wrap admin-block">
+  <%# Latest invoices; each number links to its invoice page -%>
   <h2>Latest invoices</h2>
   <div class="table-scroll"><table class="table">
     <thead><tr><th scope="col">Invoice</th><th scope="col">Buyer</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col" class="num">Total</th><th scope="col" class="num">Balance</th></tr></thead>
