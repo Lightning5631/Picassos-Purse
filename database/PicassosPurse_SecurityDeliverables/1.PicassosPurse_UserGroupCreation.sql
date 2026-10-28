@@ -1,49 +1,29 @@
--- 1. PicassosPurse_UserGroupCreation
 USE `defaultdb`;
 
-CREATE ROLE IF NOT EXISTS
-    'pp_admin',
-    'pp_auction_staff',
-    'pp_curator',
-    'pp_finance',
-    'pp_shipping',
-    'pp_buyer',
-    'pp_seller',
-    'pp_application';
+-- Create 5 Roles
+CREATE ROLE IF NOT EXISTS 'pp_admin', 'pp_poweruser', 'pp_manager', 'pp_staff', 'pp_customer';
 
--- @'%' allows remote connection to the Aiven cloud instance
-CREATE USER IF NOT EXISTS 'pp_admin_demo'@'%' IDENTIFIED BY 'ChangeMe_Admin_2026!';
-CREATE USER IF NOT EXISTS 'pp_auction_demo'@'%' IDENTIFIED BY 'ChangeMe_Auction_2026!';
-CREATE USER IF NOT EXISTS 'pp_curator_demo'@'%' IDENTIFIED BY 'ChangeMe_Curator_2026!';
-CREATE USER IF NOT EXISTS 'pp_finance_demo'@'%' IDENTIFIED BY 'ChangeMe_Finance_2026!';
-CREATE USER IF NOT EXISTS 'pp_shipping_demo'@'%' IDENTIFIED BY 'ChangeMe_Shipping_2026!';
-CREATE USER IF NOT EXISTS 'pp_buyer_demo'@'%' IDENTIFIED BY 'ChangeMe_Buyer_2026!';
-CREATE USER IF NOT EXISTS 'pp_seller_demo'@'%' IDENTIFIED BY 'ChangeMe_Seller_2026!';
-CREATE USER IF NOT EXISTS 'pp_app_service'@'%' IDENTIFIED BY 'ChangeMe_Service_2026!';
+-- Create 10 Users with forced password change on first access
+CREATE USER IF NOT EXISTS 'luis_admin'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'donovan_admin'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'poweruser1'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'manager1'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'staff1'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'staff2'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'customer1'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'customer2'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'customer3'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
+CREATE USER IF NOT EXISTS 'customer4'@'%' IDENTIFIED BY '12345678' PASSWORD EXPIRE;
 
-ALTER USER 'pp_admin_demo'@'%' PASSWORD EXPIRE;
-ALTER USER 'pp_auction_demo'@'%' PASSWORD EXPIRE;
-ALTER USER 'pp_curator_demo'@'%' PASSWORD EXPIRE;
-ALTER USER 'pp_finance_demo'@'%' PASSWORD EXPIRE;
-ALTER USER 'pp_shipping_demo'@'%' PASSWORD EXPIRE;
-ALTER USER 'pp_buyer_demo'@'%' PASSWORD EXPIRE;
-ALTER USER 'pp_seller_demo'@'%' PASSWORD EXPIRE;
-ALTER USER 'pp_app_service'@'%' PASSWORD EXPIRE;
+-- Assign Users to Roles
+GRANT 'pp_admin' TO 'luis_admin'@'%', 'donovan_admin'@'%';
+GRANT 'pp_poweruser' TO 'poweruser1'@'%';
+GRANT 'pp_manager' TO 'manager1'@'%';
+GRANT 'pp_staff' TO 'staff1'@'%', 'staff2'@'%';
+GRANT 'pp_customer' TO 'customer1'@'%', 'customer2'@'%', 'customer3'@'%', 'customer4'@'%';
 
-GRANT 'pp_admin'         TO 'pp_admin_demo'@'%';
-GRANT 'pp_auction_staff' TO 'pp_auction_demo'@'%';
-GRANT 'pp_curator'       TO 'pp_curator_demo'@'%';
-GRANT 'pp_finance'       TO 'pp_finance_demo'@'%';
-GRANT 'pp_shipping'      TO 'pp_shipping_demo'@'%';
-GRANT 'pp_buyer'         TO 'pp_buyer_demo'@'%';
-GRANT 'pp_seller'        TO 'pp_seller_demo'@'%';
-GRANT 'pp_application'   TO 'pp_app_service'@'%';
-
-SET DEFAULT ROLE 'pp_admin'         TO 'pp_admin_demo'@'%';
-SET DEFAULT ROLE 'pp_auction_staff' TO 'pp_auction_demo'@'%';
-SET DEFAULT ROLE 'pp_curator'       TO 'pp_curator_demo'@'%';
-SET DEFAULT ROLE 'pp_finance'       TO 'pp_finance_demo'@'%';
-SET DEFAULT ROLE 'pp_shipping'      TO 'pp_shipping_demo'@'%';
-SET DEFAULT ROLE 'pp_buyer'         TO 'pp_buyer_demo'@'%';
-SET DEFAULT ROLE 'pp_seller'        TO 'pp_seller_demo'@'%';
-SET DEFAULT ROLE 'pp_application'   TO 'pp_app_service'@'%';
+-- Activate roles on login
+SET DEFAULT ROLE ALL TO 
+    'luis_admin'@'%', 'donovan_admin'@'%', 'poweruser1'@'%', 'manager1'@'%', 
+    'staff1'@'%', 'staff2'@'%', 'customer1'@'%', 'customer2'@'%', 
+    'customer3'@'%', 'customer4'@'%';
