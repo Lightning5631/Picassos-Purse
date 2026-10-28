@@ -5,9 +5,10 @@
  *   1. drops the existing views and tables
  *   2. runs every CREATE TABLE script in numeric order
  *   3. runs every INSERT script in numeric order
- *   4. creates the views
- *   5. (optional, --security) creates the roles/users and grants permissions
- *   6. adds three demo login accounts (skip with --no-demo)
+ *   4. adds the CHECK constraints (SecurityDeliverables/4.PicassosPurse_SecurityConstraints.sql)
+ *   5. creates the views
+ *   6. (optional, --security) creates the roles/users and grants permissions
+ *   7. adds three demo login accounts (skip with --no-demo)
  *
  * Usage (from the project folder in the VS Code terminal):
  *   npm run load-db                    asks you to confirm, then rebuilds
@@ -80,6 +81,7 @@ async function main() {
   // Collect every script we'll run
   const createFiles = sqlFilesIn(CREATE_DIR);
   const insertFiles = sqlFilesIn(INSERT_DIR);
+  const constraintsFile = findSecurityFile('SecurityConstraints'); // Pt7a CHECK constraints
   const viewsFile = findSecurityFile('UserViews');
   const groupsFile = findSecurityFile('UserGroupCreation');
   const permsFile = findSecurityFile('UserGroupPermissions');
@@ -88,10 +90,12 @@ async function main() {
   const tables = createFiles.map((f) => read(f).match(/CREATE TABLE\s+`?(\w+)`?/i)[1]);
   const views = [...read(viewsFile).matchAll(/VIEW\s+`?(\w+)`?\s+AS/gi)].map((m) => m[1]);
 
-  // The run order: tables, then data, then views (views need the tables), then optional security
+  // The run order: tables, then data, then CHECK constraints (they verify the data just loaded),
+  // then views (views need the tables), then optional security
   const steps = [
     ...createFiles.map((f) => ({ label: 'create', file: f })),
     ...insertFiles.map((f) => ({ label: 'insert', file: f })),
+    { label: 'constraints', file: constraintsFile },
     { label: 'views', file: viewsFile },
     ...(WITH_SECURITY ? [{ label: 'security', file: groupsFile }, { label: 'security', file: permsFile }] : []),
   ];
@@ -136,7 +140,7 @@ async function main() {
     for (const t of [...tables].reverse()) await conn.query(`DROP TABLE IF EXISTS \`${t}\``);
     await conn.query('SET FOREIGN_KEY_CHECKS = 1');
 
-    // 2–5. Run each script in order
+    // 2–6. Run each script in order
     for (const step of steps) {
       const name = path.relative(DB_DIR, step.file);
       try {
@@ -150,7 +154,7 @@ async function main() {
       }
     }
 
-    // 6. Demo accounts: hash the demo password with bcrypt (never store plain passwords)
+    // 7. Demo accounts: hash the demo password with bcrypt (never store plain passwords)
     if (WITH_DEMO) {
       const bcrypt = require('bcryptjs');
       const hash = await bcrypt.hash(DEMO_PASSWORD, 10);

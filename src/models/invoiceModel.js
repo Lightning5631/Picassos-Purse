@@ -217,6 +217,8 @@ async function createLocation(conn, { name, address, city, state, zipcode }) {
     state: String(state || '').trim().toUpperCase(), zipcode: String(zipcode || '').trim() };
   if (!fields.address || !fields.city || !fields.zipcode) throw new InvoiceError('Enter the street address, city and ZIP code.');
   if (!/^[A-Z]{2}$/.test(fields.state)) throw new InvoiceError('Enter the state as a two-letter code, like NY.'); // LOCATION.State is CHAR(2)
+  // Same rule as the chk_location_zipcode CHECK constraint, checked here first so the admin gets a clear message
+  if (!/^[0-9]{5}(-[0-9]{4})?$/.test(fields.zipcode)) throw new InvoiceError('Enter the ZIP code as 5 digits, like 10001 (or ZIP+4, like 10001-1234).');
   const [r] = await conn.query(
     'INSERT INTO LOCATION (Location_Name, Address_Line, City, State, Zipcode) VALUES (?, ?, ?, ?, ?)',
     [fields.name || 'Delivery address', fields.address, fields.city, fields.state, fields.zipcode]
