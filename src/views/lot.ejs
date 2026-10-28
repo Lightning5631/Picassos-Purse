@@ -1,0 +1,98 @@
+<%- include('partials/head', { title }) %>
+
+<article class="wrap lot-page">
+  <div class="lot-art">
+    <div class="frame frame-large"><%- artwork(lot.Artwork_ID, lot.Title) %></div>
+  </div>
+
+  <div class="lot-details">
+    <p class="crumb"><a href="/">Auctions</a> / <%= lot.Session_Name %> / Lot <%= lot.Listing_ID %></p>
+    <h1 class="lot-title"><%= lot.Title %></h1>
+    <p class="lot-artist">
+      <%= lot.Artist_Name %><% if (lot.Artist_Birth_Year) { %>, born <%= lot.Artist_Birth_Year %><% } %>
+    </p>
+    <dl class="facts">
+      <% if (lot.Year_Created) { %><div><dt>Year</dt><dd><%= lot.Year_Created %></dd></div><% } %>
+      <% if (lot.Medium) { %><div><dt>Medium</dt><dd><%= lot.Medium %></dd></div><% } %>
+      <% if (lot.Genre) { %><div><dt>Genre</dt><dd><%= lot.Genre %></dd></div><% } %>
+    </dl>
+
+    <section class="bid-panel" aria-labelledby="bid-heading">
+      <h2 id="bid-heading" class="visually-hidden">Bidding</h2>
+      <% if (lot.Status === 'Sold') { %>
+        <p class="panel-state">Sold</p>
+        <p class="big-price"><%= fmt.money(lot.High_Bid) %></p>
+        <p class="muted">Hammer price. Bidding closed <%= fmt.dateTime(lot.End_Time) %>.</p>
+      <% } else if (lot.Status === 'Unsold') { %>
+        <p class="panel-state">Not sold</p>
+        <p class="muted">Bidding closed <%= fmt.dateTime(lot.End_Time) %> without meeting the reserve.</p>
+      <% } else if (lot.Status === 'Cancelled') { %>
+        <p class="panel-state">Withdrawn</p>
+        <p class="muted">The seller withdrew this lot before the sale.</p>
+      <% } else { %>
+        <div class="panel-row">
+          <div>
+            <p class="panel-label"><%= lot.High_Bid ? 'Current bid' : 'Opening bid' %></p>
+            <p class="big-price"><%= fmt.money(lot.High_Bid || lot.Starting_Bid) %></p>
+          </div>
+          <div class="panel-side">
+            <p class="panel-label"><%= notYetOpen ? 'Opens in' : 'Time left' %></p>
+            <p class="time-left"><%= fmt.timeLeft(notYetOpen ? lot.Start_Time : lot.End_Time) %></p>
+          </div>
+        </div>
+        <p class="panel-meta">
+          <%= lot.Bid_Count %> bid<%= Number(lot.Bid_Count) === 1 ? '' : 's' %>.
+          <% if (lot.High_Bid) { %><%= Number(lot.Reserve_Met) ? 'Reserve met.' : 'Reserve not yet met.' %><% } %>
+          <%= notYetOpen ? 'Opens' : 'Closes' %> <%= fmt.dateTime(notYetOpen ? lot.Start_Time : lot.End_Time) %>.
+        </p>
+
+        <% if (isOpen) { %>
+          <% if (!user) { %>
+            <p><a class="button" href="/login">Log in to bid</a></p>
+          <% } else if (user.role !== 'Buyer') { %>
+            <p class="muted">You’re logged in with a <%= user.role.toLowerCase() %> account. Bidding needs a buyer account.</p>
+          <% } else if (leaderId === user.id) { %>
+            <p class="leading">You have the highest bid.</p>
+          <% } else { %>
+            <form class="bid-form" method="post" action="/lots/<%= lot.Listing_ID %>/bids">
+              <label for="amount">Your bid (at least <%= fmt.money(minBid) %>)</label>
+              <div class="bid-input">
+                <span aria-hidden="true">$</span>
+                <input id="amount" name="amount" type="number" inputmode="decimal" min="<%= minBid %>" step="1" value="<%= minBid %>" required>
+                <button class="button" type="submit">Place bid</button>
+              </div>
+            </form>
+          <% } %>
+        <% } %>
+      <% } %>
+
+      <% if (user) { %>
+        <form method="post" action="/lots/<%= lot.Listing_ID %>/watch" class="watch-form">
+          <button class="link-button"><%= watching ? 'Remove from watchlist' : 'Add to watchlist' %></button>
+        </form>
+      <% } %>
+    </section>
+
+    <section class="history" aria-labelledby="history-heading">
+      <h2 id="history-heading">Bid history</h2>
+      <% if (history.length) { %>
+        <div class="table-scroll"><table class="table">
+          <thead><tr><th scope="col">Bidder</th><th scope="col">Time</th><th scope="col" class="num">Amount</th></tr></thead>
+          <tbody>
+            <% history.forEach((b, i) => { %>
+              <tr class="<%= i === 0 ? 'top-bid' : '' %>">
+                <td><%= fmt.bidderName(b.First_Name, b.Last_Name) %><% if (user && b.Buyer_ID === user.id) { %> (you)<% } %></td>
+                <td><%= fmt.dateTime(b.Bid_Time) %></td>
+                <td class="num"><%= fmt.money(b.Bid_Amount) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table></div>
+      <% } else { %>
+        <p class="muted">No bids yet. <%= isOpen ? 'The first bid at the opening price leads.' : '' %></p>
+      <% } %>
+    </section>
+  </div>
+</article>
+
+<%- include('partials/foot') %>

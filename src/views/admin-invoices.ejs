@@ -1,0 +1,41 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/admin-nav') %>
+
+<section class="wrap page-head">
+  <h1>Invoices and shipping</h1>
+  <p class="lede">Open an invoice to record a payment or ship the artwork.</p>
+</section>
+
+<section class="wrap admin-block">
+  <nav class="filters" aria-label="Filter invoices">
+    <% Object.entries(FILTERS).forEach(([key, label]) => { %>
+      <a href="/admin/invoices?show=<%= key %>" <%- key === filter ? 'aria-current="page"' : '' %>><%= label %></a>
+    <% }) %>
+  </nav>
+
+  <% if (rows.length) { %>
+    <div class="table-scroll"><table class="table">
+      <thead><tr>
+        <th scope="col">Invoice</th><th scope="col">Buyer</th><th scope="col">Session</th><th scope="col">Due</th>
+        <th scope="col">Payment</th><th scope="col">Shipping</th><th scope="col" class="num">Balance</th>
+      </tr></thead>
+      <tbody>
+        <% rows.forEach((inv) => { const balance = Number(inv.Total) - Number(inv.Paid); %>
+          <tr>
+            <td><a href="/admin/invoices/<%= inv.Invoice_ID %>">#<%= inv.Invoice_ID %></a></td>
+            <td><%= inv.First_Name %> <%= inv.Last_Name %></td>
+            <td><%= inv.Session_Name %></td>
+            <td><%= fmt.date(inv.Due_Date) %></td>
+            <td><span class="state state-<%= inv.Payment_Status.toLowerCase() %>"><%= inv.Payment_Status %></span></td>
+            <td><%= inv.Shipping_Status || (inv.Payment_Status === 'Paid' ? 'Not shipped' : '—') %></td>
+            <td class="num"><%= fmt.money(balance) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  <% } else { %>
+    <p class="muted">No invoices match this filter.</p>
+  <% } %>
+</section>
+
+<%- include('partials/foot') %>

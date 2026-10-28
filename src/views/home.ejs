@@ -1,0 +1,100 @@
+<%- include('partials/head', { title }) %>
+
+<% if (sessions.length) { const live = sessions[0];
+     const featured = [...live.lots].sort((a, b) => b.Bid_Count - a.Bid_Count)[0]; %>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="hero-status"><span class="live-dot" aria-hidden="true"></span>Open for bidding</p>
+      <h1 class="hero-title"><%= live.Session_Name %></h1>
+      <p class="hero-lede">
+        Bidding closes <%= fmt.date(live.End_Time) %> at <%= fmt.time(live.End_Time) %>,
+        in <%= fmt.timeLeft(live.End_Time) %>. <%= live.lots.length %> lots, <%= live.bids %> bids so far.
+      </p>
+      <a class="button" href="#session-<%= live.Session_ID %>">Browse the lots</a>
+    </div>
+    <a class="hero-feature" href="/lots/<%= featured.Listing_ID %>">
+      <div class="frame frame-large"><%- artwork(featured.Artwork_ID, featured.Title) %></div>
+      <p class="hero-caption">
+        Most bid on: <em><%= featured.Title %></em>, <%= featured.Artist_Name %>.
+        <% if (featured.High_Bid) { %>Now at <%= fmt.money(featured.High_Bid) %>.<% } %>
+      </p>
+    </a>
+  </section>
+<% } else { %>
+  <section class="hero hero-quiet wrap">
+    <div class="hero-text">
+      <h1 class="hero-title">No auction is open right now</h1>
+      <p class="hero-lede">
+        <% if (upcomingSessions.length) { %>
+          The next session, <%= upcomingSessions[0].Session_Name %>, opens <%= fmt.date(upcomingSessions[0].Start_Time) %> at <%= fmt.time(upcomingSessions[0].Start_Time) %>.
+        <% } else { %>
+          New sessions are added by gallery staff. Check back soon.
+        <% } %>
+      </p>
+    </div>
+  </section>
+<% } %>
+
+<% sessions.forEach((s, i) => { %>
+  <section class="wall" id="session-<%= s.Session_ID %>">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><%= i === 0 ? 'On the block' : s.Session_Name %></h2>
+        <p><%= s.lots.length %> lots. Closes <%= fmt.dateTime(s.End_Time) %>. <%= fmt.timeLeft(s.End_Time) %> left.</p>
+      </div>
+      <div class="lot-grid">
+        <% s.lots.forEach((lot) => { %><%- include('partials/lot-card', { lot, now }) %><% }) %>
+      </div>
+    </div>
+  </section>
+<% }) %>
+
+<% if (upcomingSessions.length) { %>
+  <section class="wrap upcoming">
+    <div class="section-head">
+      <h2>Coming up</h2>
+      <p>Preview the lots now. Bidding opens when the session starts.</p>
+    </div>
+    <% upcomingSessions.forEach((s) => { %>
+      <div class="upcoming-session">
+        <div class="upcoming-info">
+          <h3><%= s.Session_Name %></h3>
+          <p><%= fmt.dateTime(s.Start_Time) %> to <%= fmt.dateTime(s.End_Time) %></p>
+          <p class="muted"><%= s.lots.length %> lots</p>
+        </div>
+        <div class="strip">
+          <% s.lots.forEach((lot) => { %>
+            <a class="strip-item" href="/lots/<%= lot.Listing_ID %>">
+              <div class="frame frame-small"><%- artwork(lot.Artwork_ID, lot.Title) %></div>
+              <span class="strip-title"><%= lot.Title %></span>
+              <span class="strip-meta">Opens at <%= fmt.money(lot.Starting_Bid) %></span>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+    <% }) %>
+  </section>
+<% } %>
+
+<% if (sold.length) { %>
+  <section class="wrap results">
+    <div class="section-head">
+      <h2>Recent results</h2>
+    </div>
+    <div class="table-scroll"><table class="table">
+      <thead><tr><th scope="col">Lot</th><th scope="col">Artwork</th><th scope="col">Session</th><th scope="col" class="num">Sold for</th></tr></thead>
+      <tbody>
+        <% sold.forEach((lot) => { %>
+          <tr>
+            <td><a href="/lots/<%= lot.Listing_ID %>"><%= lot.Listing_ID %></a></td>
+            <td><em><%= lot.Title %></em>, <%= lot.Artist_Name %></td>
+            <td><%= lot.Session_Name %>, <%= fmt.date(lot.End_Time) %></td>
+            <td class="num"><%= fmt.money(lot.High_Bid) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  </section>
+<% } %>
+
+<%- include('partials/foot') %>

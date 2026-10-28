@@ -1,0 +1,5 @@
+<nav class="wrap admin-nav" aria-label="Admin">
+  <a href="/admin" <%- currentPath === '/admin' ? 'aria-current="page"' : '' %>>Overview</a>
+  <a href="/admin/catalog" <%- currentPath === '/admin/catalog' ? 'aria-current="page"' : '' %>>Sessions and lots</a>
+  <a href="/admin/invoices" <%- currentPath.startsWith('/admin/invoices') ? 'aria-current="page"' : '' %>>Invoices and shipping</a>
+</nav>

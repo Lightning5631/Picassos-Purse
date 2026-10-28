@@ -1,0 +1,91 @@
+<%- include('partials/head', { title }) %>
+
+<section class="wrap page-head">
+  <h1><%= user.firstName %> <%= user.lastName %></h1>
+  <p class="lede"><%= user.role %> account, <%= user.email %></p>
+</section>
+
+<div class="wrap account-grid">
+  <section class="account-main">
+    <% if (user.role === 'Buyer') { %>
+      <h2>Your bids</h2>
+      <% if (myBids.length) { %>
+        <div class="table-scroll"><table class="table">
+          <thead><tr><th scope="col">Lot</th><th scope="col">Status</th><th scope="col" class="num">Your bid</th><th scope="col" class="num">High bid</th></tr></thead>
+          <tbody>
+            <% myBids.forEach((b) => { %>
+              <tr>
+                <td><a href="/lots/<%= b.Listing_ID %>"><em><%= b.Title %></em></a><br><span class="muted"><%= b.Artist_Name %></span></td>
+                <td><span class="state state-<%= b.State.toLowerCase().replace(/\s+/g, '-') %>"><%= b.State %></span></td>
+                <td class="num"><%= fmt.money(b.My_High) %></td>
+                <td class="num"><%= fmt.money(b.High_Bid) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table></div>
+      <% } else { %>
+        <p class="muted">You haven’t bid yet. <a href="/">Browse open lots</a>.</p>
+      <% } %>
+
+      <h2>Invoices</h2>
+      <% if (invoices.length) { %>
+        <div class="table-scroll"><table class="table">
+          <thead><tr><th scope="col">Invoice</th><th scope="col">Session</th><th scope="col">Due</th><th scope="col">Payment</th><th scope="col">Shipping</th><th scope="col" class="num">Balance</th></tr></thead>
+          <tbody>
+            <% invoices.forEach((inv) => { %>
+              <tr>
+                <td>#<%= inv.Invoice_ID %></td>
+                <td><%= inv.Session_Name %></td>
+                <td><%= fmt.date(inv.Due_Date) %></td>
+                <td><%= inv.Payment_Status %></td>
+                <td><%= inv.Shipping_Status || (inv.Payment_Status === 'Paid' ? 'Preparing' : 'After payment') %><% if (inv.Tracking) { %><br><span class="muted"><%= inv.Tracking %></span><% } %></td>
+                <td class="num"><%= fmt.money(Number(inv.Total) - Number(inv.Paid)) %> <span class="muted">of <%= fmt.money(inv.Total) %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table></div>
+      <% } else { %>
+        <p class="muted">Invoices appear here after you win a lot.</p>
+      <% } %>
+    <% } %>
+
+    <% if (user.role === 'Seller') { %>
+      <h2>Your lots</h2>
+      <% if (myLots.length) { %>
+        <div class="lot-grid lot-grid-compact">
+          <% myLots.forEach((lot) => { %><%- include('partials/lot-card', { lot, now }) %><% }) %>
+        </div>
+      <% } else { %>
+        <p class="muted">You don’t have any lots listed yet. Gallery staff add consigned work to upcoming sessions.</p>
+      <% } %>
+    <% } %>
+
+    <h2>Watchlist</h2>
+    <% if (watchlist.length) { %>
+      <div class="lot-grid lot-grid-compact">
+        <% watchlist.forEach((lot) => { %><%- include('partials/lot-card', { lot, now }) %><% }) %>
+      </div>
+    <% } else { %>
+      <p class="muted">Use “Add to watchlist” on any lot to keep track of it here.</p>
+    <% } %>
+  </section>
+
+  <aside class="account-side" aria-labelledby="notes-heading">
+    <h2 id="notes-heading">Notifications</h2>
+    <% if (notifications.length) { %>
+      <ul class="notes">
+        <% notifications.forEach((n) => { %>
+          <li class="<%= Number(n.Is_Read) ? '' : 'unread' %>">
+            <p class="note-type"><%= n.Notification_Type %><% if (!Number(n.Is_Read)) { %>, new<% } %></p>
+            <p><%= n.Message %></p>
+            <p class="muted"><%= fmt.dateTime(n.Sent_Time) %><% if (n.Listing_ID) { %>. <a href="/lots/<%= n.Listing_ID %>">View lot</a><% } %></p>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="muted">Outbid alerts and auction results show up here.</p>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>
