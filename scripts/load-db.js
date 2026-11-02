@@ -1,7 +1,7 @@
 /*
  * Picasso's Purse database loader
  *
- * Rebuilds the whole database on Aiven (or any MySQL 8 server in DATABASE_URL):
+ * Rebuilds the whole database on Aiven:
  *   1. drops the existing views and tables
  *   2. runs every CREATE TABLE script in numeric order
  *   3. runs every INSERT script in numeric order

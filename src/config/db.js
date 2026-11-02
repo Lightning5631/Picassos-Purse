@@ -1,13 +1,7 @@
-/*
- * config/db.js: the connection to the MySQL database on Aiven.
- * Every model does `const db = require('../config/db')` and then `await db.query(sql, values)`.
- */
 const fs = require('fs');        // read the ca.pem certificate file
 const path = require('path');    // build its path
 const mysql = require('mysql2'); // the MySQL driver for Node
 require('dotenv').config();      // load DATABASE_URL from .env
-
-// DATABASE_URL looks like mysql://user:password@host:port/database. URL splits it into parts.
 const url = new URL(process.env.DATABASE_URL);
 
 // A POOL keeps a few connections open and reuses them, instead of connecting to Aiven on every query
