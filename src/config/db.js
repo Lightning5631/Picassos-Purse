@@ -2,6 +2,7 @@ const fs = require('fs');        // read the ca.pem certificate file
 const path = require('path');    // build its path
 const mysql = require('mysql2'); // the MySQL driver for Node
 require('dotenv').config();      // load DATABASE_URL from .env
+
 const url = new URL(process.env.DATABASE_URL);
 
 // A POOL keeps a few connections open and reuses them, instead of connecting to Aiven on every query
