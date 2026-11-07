@@ -7,8 +7,10 @@
  *   3. runs every INSERT script in numeric order
  *   4. adds the CHECK constraints (SecurityDeliverables/4.PicassosPurse_SecurityConstraints.sql)
  *   5. creates the views
- *   6. (optional, --security) creates the roles/users and grants permissions
- *   7. adds three demo login accounts (skip with --no-demo)
+ *   6. installs the Pt9 function, trigger and stored procedure (database/PicassosPurse_PSM, scripts 1 to 3;
+ *      the TestData script is NOT run here; run it with `npm run pt9-test`)
+ *   7. (optional, --security) creates the roles/users and grants permissions
+ *   8. adds three demo login accounts (skip with --no-demo)
  *
  * Usage (from the project folder in the VS Code terminal):
  *   npm run load-db                    asks you to confirm, then rebuilds
@@ -20,6 +22,7 @@ require('dotenv').config();           // read DATABASE_URL from .env
 const fs = require('fs');             // read the .sql files
 const path = require('path');         // build file paths
 const readline = require('readline'); // ask the "type the database name" question
+const { splitStatements } = require('./run-sql'); // splits scripts that use DELIMITER $$ (Pt9)
 
 // ---- Command-line options (the words after `npm run load-db --`) ----
 const args = new Set(process.argv.slice(2));
@@ -33,6 +36,7 @@ const DB_DIR = path.join(__dirname, '..', 'database');
 const CREATE_DIR = path.join(DB_DIR, 'PicassosPurse_CreateTables');
 const INSERT_DIR = path.join(DB_DIR, 'PicassosPurse_Inserts', 'PicassosPurse_Inserts');
 const SECURITY_DIR = path.join(DB_DIR, 'PicassosPurse_SecurityDeliverables');
+const PSM_DIR = path.join(DB_DIR, 'PicassosPurse_PSM'); // Pt9: function, trigger, stored procedure
 
 // Demo accounts with a known password, so you can log in during a demo.
 // (The mock-data users have random password hashes nobody knows.)
@@ -64,6 +68,13 @@ function read(file) {
   return fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
 }
 
+// Runs one script. Scripts with "DELIMITER $$" (functions, triggers, procedures) are split into
+// statements first, because DELIMITER is a client command MySQL itself doesn't understand.
+async function runScript(conn, text) {
+  if (!/^\s*DELIMITER\s/im.test(text)) return conn.query(text);   // plain scripts run in one go
+  for (const { sql } of splitStatements(text)) await conn.query(sql);
+}
+
 // Asks a question in the terminal and returns what was typed
 function ask(question) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -85,18 +96,22 @@ async function main() {
   const viewsFile = findSecurityFile('UserViews');
   const groupsFile = findSecurityFile('UserGroupCreation');
   const permsFile = findSecurityFile('UserGroupPermissions');
+  // Pt9 scripts 1-3 (the TestData script adds and removes demo rows, so it is run separately)
+  const psmFiles = fs.existsSync(PSM_DIR) ? sqlFilesIn(PSM_DIR).filter((f) => !/TestData/i.test(f)) : [];
 
   // Read the table and view names out of the scripts themselves, so we know what to drop
   const tables = createFiles.map((f) => read(f).match(/CREATE TABLE\s+`?(\w+)`?/i)[1]);
   const views = [...read(viewsFile).matchAll(/VIEW\s+`?(\w+)`?\s+AS/gi)].map((m) => m[1]);
 
   // The run order: tables, then data, then CHECK constraints (they verify the data just loaded),
-  // then views (views need the tables), then optional security
+  // then views (views need the tables), then the Pt9 function/trigger/procedure (the trigger must
+  // come AFTER the inserts: older sample bids are on lots that have since closed), then optional security
   const steps = [
     ...createFiles.map((f) => ({ label: 'create', file: f })),
     ...insertFiles.map((f) => ({ label: 'insert', file: f })),
     { label: 'constraints', file: constraintsFile },
     { label: 'views', file: viewsFile },
+    ...psmFiles.map((f) => ({ label: 'pt9', file: f })),
     ...(WITH_SECURITY ? [{ label: 'security', file: groupsFile }, { label: 'security', file: permsFile }] : []),
   ];
 
@@ -140,21 +155,26 @@ async function main() {
     for (const t of [...tables].reverse()) await conn.query(`DROP TABLE IF EXISTS \`${t}\``);
     await conn.query('SET FOREIGN_KEY_CHECKS = 1');
 
-    // 2–6. Run each script in order
+    // 2–7. Run each script in order
     for (const step of steps) {
       const name = path.relative(DB_DIR, step.file);
       try {
-        await conn.query(read(step.file));
+        await runScript(conn, read(step.file));
         console.log(`  ok   ${name}`);
       } catch (err) {
         console.error(`  FAIL ${name}\n       ${err.message}`);
-        // A failed table/insert/view script stops everything; a failed security script is only a warning
+        // A failed table/insert/view script stops everything; a failed security or Pt9 script is only a warning
+        if (step.label === 'pt9') {
+          console.error('       (the website still works without it; if the error mentions SUPER privilege or binary');
+          console.error('        logging, turn on log_bin_trust_function_creators in the Aiven service settings)');
+          continue;
+        }
         if (step.label !== 'security') throw new Error(`Stopped at ${name}. Fix the error above and run again.`);
         console.error('       (security scripts need admin rights; the app still works without them)');
       }
     }
 
-    // 7. Demo accounts: hash the demo password with bcrypt (never store plain passwords)
+    // 8. Demo accounts: hash the demo password with bcrypt (never store plain passwords)
     if (WITH_DEMO) {
       const bcrypt = require('bcryptjs');
       const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
