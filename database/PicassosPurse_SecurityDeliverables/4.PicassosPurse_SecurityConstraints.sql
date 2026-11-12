@@ -1,18 +1,4 @@
 -- 4. PicassosPurse_SecurityConstraints
--- Pt7a: data-integrity (security) constraints.
---
--- CHECK constraints make MySQL itself reject bad data, no matter where it comes from
--- (the website, MySQL Workbench, a typo in an INSERT script). MySQL 8.0.16+ enforces them.
--- Each one is named chk_<table>_<rule> so an error message says exactly which rule was broken, e.g.
---   ERROR 3819: Check constraint 'chk_bid_amount_positive' is violated.
---
--- Run AFTER the tables are created and filled (ALTER TABLE checks the existing rows too).
--- `npm run load-db` runs this file automatically right after the INSERT scripts.
---
--- Rules that compare against OTHER tables (a bid must beat the current high bid, a payment
--- can't exceed the balance) can't be CHECK constraints; the application enforces those
--- inside transactions, and they are good candidates for the Pt9 trigger.
-
 USE `defaultdb`;
 
 -- LOCATION: two capital letters for the state, US ZIP (12345 or 12345-6789)
@@ -78,10 +64,3 @@ ALTER TABLE SHIPPING
 ALTER TABLE NOTIFICATION
   ADD CONSTRAINT chk_notification_type CHECK (Notification_Type IN
     ('Auction Alert', 'Exhibition Alert', 'Bid Update', 'Payment Reminder', 'Payment Received', 'Shipping Update'));
-
--- To list every constraint after running this:
---   SELECT TABLE_NAME, CONSTRAINT_NAME, CHECK_CLAUSE
---     FROM information_schema.CHECK_CONSTRAINTS cc
---     JOIN information_schema.TABLE_CONSTRAINTS tc USING (CONSTRAINT_SCHEMA, CONSTRAINT_NAME)
---    WHERE CONSTRAINT_SCHEMA = 'defaultdb'
---    ORDER BY TABLE_NAME;

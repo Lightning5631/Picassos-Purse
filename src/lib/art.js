@@ -8,7 +8,8 @@
  */
 
 // Eight color palettes (5 colors each). An artwork picks one based on its ID.
-// AI created this section as I struggle with colors.
+// AI created this section as I struggle with colors. 
+// As well as the formulas for the auto-generated paintings.
 const PALETTES = [
   ['#1f3a5f', '#e3b23c', '#c84b31', '#f2efe6', '#4f7c82'],
   ['#2d2a32', '#ddd92a', '#eae151', '#5b8e7d', '#f4f1bb'],

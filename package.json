@@ -10,6 +10,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "load-db": "node scripts/load-db.js",
+    "sql": "node scripts/run-sql.js",
+    "pt9-test": "node scripts/run-sql.js database/PicassosPurse_PSM/4.PicassosPurse_PSM_TestData.sql",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
