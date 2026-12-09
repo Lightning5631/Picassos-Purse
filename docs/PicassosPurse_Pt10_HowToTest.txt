@@ -1,0 +1,29 @@
+Picasso's Purse (Art Gallery & Auction Engine), Pt10 Web Interface
+Team: Luis and Donovan
+
+Live website:  LIVE_URL_HERE
+  (free hosting: the first visit can take up to a minute to load)
+Code (GitHub): https://github.com/Lightning5631/Picassos-Purse
+  (the README explains the folders and how to run it locally)
+
+Demo logins (password for all three: PicassoDemo1!)
+  Buyer:  buyer@picassospurse.demo
+  Admin:  admin@picassospurse.demo
+  Seller: seller@picassospurse.demo
+
+Test 1: AUCTIONLISTING -> BID (one lot has many bids)
+  1. Log in as the Buyer.
+  2. On the Auctions page, open any lot in the session that's open now.
+  3. Type an amount in "Your bid (at least $...)" and press Place bid.
+  4. The new BID row appears right away in the lot's Bid history, and under
+     "Your bids" on the account page (your name in the top menu).
+  5. Try a bid below the minimum: the site refuses it and explains why.
+
+Test 2: ARTWORK -> AUCTIONLISTING (admin catalog)
+  1. Log in as the Admin, click Admin, then Sessions and lots.
+  2. Add a New artwork (an ARTWORK row).
+  3. Use "List a lot" to put it into a session (an AUCTIONLISTING row).
+     It then shows on the public Auctions page.
+
+Also try: Admin > Invoices and shipping, where you can open an invoice,
+record a payment (PAYMENT) and ship the order (SHIPPING).
