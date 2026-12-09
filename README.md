@@ -4,7 +4,7 @@ CISY 5403 Database Concepts team project by Luis and Donovan.
 
 Picasso's Purse is an online art auction house. Buyers browse timed auction sessions, place bids on artwork, and keep a watchlist. Gallery staff list new artwork, close sessions, and handle invoices, payments, and shipping. The data lives in a MySQL 8 database hosted on Aiven, and the website is a Node.js / Express app that reads and writes that database live.
 
-**Live site:** LIVE_URL_HERE
+**Live site:** https://picassos-purse.onrender.com
 *(It's on a free host, so the first visit can take up to a minute to wake the server.)*
 
 ## Demo logins
